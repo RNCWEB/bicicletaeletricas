@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <link rel="icon" href="/icon.svg" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Orla. • Aluguel de bicicletas elétricas em Piúma, ES</title>
+    <meta
+      name="description"
+      content="Explore a orla de Piúma de bicicleta elétrica. Escolha seu modelo, consulte os horários e reserve por hora ou diária."
+    />
+    <link
+      rel="preload"
+      href="/font.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/common.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/">orla.</a>
+      <nav id="menu">
+        <a href="#bicicletas">Bicicletas</a><a href="#como">Como funciona</a
+        ><a href="#rotas">Rotas</a><button data-lookup>Minha reserva</button>
+      </nav>
+      <a class="btn" href="#reservar">Reservar</a
+      ><button
+        id="hamb"
+        aria-label="Menu"
+        aria-expanded="false"
+        aria-controls="menu"
+      >
+        ☰
+      </button>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="scene">
+          <img
+            src="/orla.webp"
+            fetchpriority="high"
+            alt="Bicicleta elétrica Orla Urbana com cestinha no calçadão à beira-mar"
+            width="1923"
+            height="818"
+          />
+          <svg viewBox="0 0 1923 818" aria-hidden="true">
+            <defs>
+              <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0.84" stop-color="#f4f1e9" />
+                <stop offset=".88" stop-color="#f4f1e9" stop-opacity=".52" />
+                <stop offset=".96" stop-color="#f4f1e9" stop-opacity=".85" />
+                <stop offset="1" stop-color="#f4f1e9" />
+              </linearGradient>
+            </defs>
+            <path
+              fill="url(#fade)"
+              d="M0 0H704L637 329Q574 323 595 370L597 385L562 413L540 471L546 478Q509 586 562 685L527 818H0Z"
+            />
+          </svg>
+          <div class="lamp"></div>
+          <button
+            id="explore"
+            aria-label="Conhecer a bicicleta Orla Urbana"
+          ></button>
+          <button
+            class="pin"
+            data-tip="Guidão elevado|Postura mais ereta para aproveitar a vista."
+            aria-label="Guidão"
+          >
+            +
+          </button>
+          <button
+            class="pin"
+            data-tip="Bateria integrada|Assistência elétrica enquanto você pedala."
+            aria-label="Bateria"
+          >
+            +
+          </button>
+          <button
+            class="pin"
+            data-tip="Farol dianteiro|Toque de novo para apagar a luz."
+            aria-label="Farol"
+          >
+            +
+          </button>
+          <div id="tip" hidden></div>
+        </div>
+        <div class="intro">
+          <h1>Vá além<br />da orla.</h1>
+          <p>Piúma, no seu ritmo.</p>
+          <a href="#bicicletas" class="btn">Escolher bicicleta</a>
+        </div>
+        <button class="dark" id="rates">
+          Aluguel por hora ou diária <span class="arrow">→</span>
+        </button>
+      </section>
+      <form id="reservar">
+        <label
+          >Modelo<select id="model" required>
+            <option value="">Escolha um modelo</option>
+          </select></label
+        >
+        <label
+          >Data<span id="dateText">Selecione a data</span
+          ><input id="date" type="date" required aria-label="Data"
+        /></label>
+        <label
+          >Duração<select id="duration" required>
+            <option value="">Por quanto tempo?</option>
+            <option value="1">1 hora</option>
+            <option value="2">2 horas</option>
+            <option value="3">3 horas</option>
+            <option value="4">4 horas</option>
+            <option value="0">Diária</option>
+          </select></label
+        >
+        <button class="btn">Consultar disponibilidade</button>
+      </form>
+      <div id="estimate" hidden></div>
+      <div id="warning" role="alert"></div>
+      <section class="routes" id="rotas">
+        <div class="map">
+          <img
+            src="coast.webp"
+            alt="Ilustração aérea do litoral"
+            loading="lazy"
+            width="1400"
+            height="700"
+          />
+          <svg viewBox="0 0 1774 887" aria-hidden="true">
+            <path
+              id="trail"
+              d="M132 782 Q232 652 366 598 T605 455 Q635 422 724 391 T1014 247 C1120 181 1090 132 1218 116 S1384 104 1419 95"
+              stroke="#e5f334"
+              stroke-width="9"
+              fill="none"
+              stroke-linecap="round"
+            />
+            <g fill="#dce837" stroke="white" stroke-width="4">
+              <circle cx="366" cy="598" r="13" />
+              <circle cx="724" cy="391" r="13" />
+              <circle cx="1014" cy="247" r="13" />
+              <circle cx="1218" cy="116" r="13" />
+            </g>
+            <g id="rider" transform="translate(132 782)">
+              <circle r="58" fill="#0b1714" stroke="#dbe83c" stroke-width="6" />
+              <g
+                fill="none"
+                stroke="white"
+                stroke-width="4"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <circle cx="-24" cy="9" r="14" />
+                <circle cx="24" cy="9" r="14" />
+                <path
+                  d="M-24 9L-12 -11H16L-2 9H-24M-2 9L-16 -18H-22M-16 -18H-10M24 9L14 -20H23"
+                />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <h2>Um novo jeito<br />de explorar.</h2>
+          <p>
+            Do calçadão às praias mais tranquilas, escolha sua próxima parada em
+            Piúma.
+          </p>
+          <button id="destinations" class="link">
+            Descobrir rotas <span class="arrow">→</span>
+          </button>
+        </div>
+      </section>
+      <section class="block" id="bicicletas">
+        <h2>Escolha sua elétrica.</h2>
+        <div class="grid" id="fleet"></div>
+      </section>
+      <section class="block" id="como">
+        <h2>Como funciona</h2>
+        <div class="grid steps">
+          <article>
+            <b>01</b>
+            <h3>Escolha seu passeio</h3>
+            <p>
+              Selecione a bicicleta, o dia e a duração. Consulte os horários
+              livres e confira o valor total.
+            </p>
+          </article>
+          <article>
+            <b>02</b>
+            <h3>Reserve e retire</h3>
+            <p>
+              Guarde o código da reserva e leve um documento com foto. Você paga
+              na retirada.
+            </p>
+          </article>
+          <article>
+            <b>03</b>
+            <h3>Pedale por Piúma</h3>
+            <p>
+              Use o capacete, respeite a sinalização e devolva a bicicleta no
+              mesmo ponto até o horário combinado.
+            </p>
+          </article>
+        </div>
+        <a class="btn" href="#reservar">Reservar agora</a>
+      </section>
+      <section class="block info">
+        <div>
+          <h2>Antes de sair.</h2>
+          <p id="location"></p>
+        </div>
+        <div>
+          <details>
+            <summary>Como funciona a diária?</summary>
+            <p>
+              A diária vai do horário de retirada até o fechamento no mesmo dia.
+              O valor é fixo, mesmo se você retirar mais tarde.
+            </p>
+          </details>
+          <details>
+            <summary>Como cancelar minha reserva?</summary>
+            <p>
+              Antes da retirada, informe o código e o telefone em Minha reserva.
+              Se já pagou, procure a equipe no ponto de retirada.
+            </p>
+            <button class="link" data-lookup>Minha reserva →</button>
+          </details>
+          <details>
+            <summary>Preciso pedalar?</summary>
+            <p>
+              Sim. O motor elétrico ajuda enquanto você pedala. A autonomia
+              varia com o terreno e o nível de assistência.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a class="logo" href="/">orla.</a
+      ><button data-lookup>Minha reserva</button
+      ><button id="privacy">Privacidade</button
+      ><a href="/admin">Área administrativa</a>
+    </footer>
+    <dialog>
+      <button id="close" aria-label="Fechar">×</button>
+      <div id="content"></div>
+      <p role="alert" id="error"></p>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <link rel="icon" href="/icon.svg" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Administração • Orla.</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="common.js" defer></script>
+    <script src="admin.js" defer></script>
+  </head>
+  <body class="admin">
+    <div class="bar">
+      <a class="logo" href="/">orla.</a> Administração<a href="/">Ver site ↗</a
+      ><button id="logout" hidden>Sair</button>
+    </div>
+    <main>
+      <form id="login" hidden>
+        <h2>Acesso restrito</h2>
+        <label
+          >Senha administrativa<input
+            type="password"
+            autocomplete="current-password"
+            required /></label
+        ><button class="btn">Entrar</button>
+      </form>
+      <p role="alert" id="error"></p>
+      <div id="panel" hidden>
+        <section id="metrics"></section>
+        <div class="tabs">
+          <button class="selected" id="reservations">Reservas</button
+          ><button id="settings">Frota e loja</button
+          ><button id="refresh">Atualizar ↻</button>
+        </div>
+        <div id="list">
+          <div class="filters">
+            <label
+              >Buscar<input
+                type="search"
+                id="search"
+                placeholder="Nome, telefone ou código"
+            /></label>
+            <label>Data<input type="date" id="filterDate" /></label>
+            <label
+              >Situação<select id="filterStatus">
+                <option value="">Todas</option>
+                <option>Reservada</option>
+                <option>Em uso</option>
+                <option>Devolvida</option>
+                <option>Cancelada</option>
+              </select></label
+            >
+            <button id="clear">Limpar filtros</button>
+          </div>
+          <div id="results"></div>
+        </div>
+        <form id="config" hidden></form>
+      </div>
+    </main>
+  </body>
+</html>
