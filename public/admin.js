@@ -60,10 +60,13 @@ $("#refresh").onclick = () => update().catch(failure);
 function tab(settings) {
   $("#list").hidden = settings;
   $("#config").hidden = !settings;
+  $("#passwordForm").hidden = true;
+  $("#security").classList.remove("selected");
   $("#settings").classList.toggle("selected", settings);
   $("#reservations").classList.toggle("selected", !settings);
 }
 $("#settings").onclick = () => tab(true);
+$("#security").onclick = () => { $("#list").hidden = true; $("#config").hidden = true; $("#passwordForm").hidden = false; $("#security").classList.add("selected"); $("#settings").classList.remove("selected"); $("#reservations").classList.remove("selected"); };
 $("#reservations").onclick = () => tab(false);
 function render() {
   const status = $("#filterStatus").value,
@@ -267,3 +270,5 @@ update().catch((e) => {
   if (e.status === 401) authenticated(false);
   else failure(e);
 });
+
+$("#passwordForm").onsubmit = (event) => {event.preventDefault();const form=event.target;const values=Object.fromEntries(new FormData(form));const pass=values.newPassword;const count=re=>(pass.match(re)||[]).length;const valid=pass.length>=12&&pass.length<=128&&count(/[A-Z]/g)>=2&&count(/[a-z]/g)>=2&&count(/[0-9]/g)>=2&&count(/[^A-Za-z0-9\\s]/g)>=2;if(!valid){$("#passwordNotice").textContent="A nova senha não atende aos requisitos de segurança.";return}if(pass!==values.confirmPassword){$("#passwordNotice").textContent="A confirmação da senha não corresponde.";return}submit(form,async()=>{try{const result=await api("admin/password",values);authenticated(false);$("#error").textContent=result.message||"Senha alterada. Entre novamente."}catch(error){$("#passwordNotice").textContent=error.message||"Não foi possível alterar a senha.";}})};
