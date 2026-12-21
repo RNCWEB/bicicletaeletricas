@@ -221,7 +221,7 @@ app.post("/api/book", limit(20), (req, res) => {
         "A disponibilidade, a bike ou o valor mudou. Atualize a página e consulte novamente.",
         409,
       );
-      const code = randomBytes(8).toString("hex").toUpperCase();
+      const code = randomBytes(16).toString("hex").toUpperCase();
       run(
         "INSERT INTO bookings(code,bike,date,start,end,total,name,phone,address,model) VALUES(?,?,?,?,?,?,?,?,?,(SELECT name FROM bikes WHERE id=?))",
         code,
