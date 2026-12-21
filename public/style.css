@@ -1034,3 +1034,8 @@ dialog select,
 .day {
   margin-left: auto;
 }
+
+/* Comprovante: código de reserva legível e fácil de copiar. */
+.reservation-code{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1rem 0;padding:1rem;border:1px solid currentColor;border-radius:.6rem}
+.reservation-code strong{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(.85rem,2.5vw,1.2rem);font-weight:700;letter-spacing:.065em;overflow-wrap:anywhere;user-select:all;line-height:1.6}
+.reservation-code button{flex-shrink:0}
