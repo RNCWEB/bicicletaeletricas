@@ -35,7 +35,7 @@
         <div class="tabs">
           <button class="selected" id="reservations">Reservas</button
           ><button id="settings">Frota e loja</button
-          ><button id="refresh">Atualizar</button>
+          ><button id="security">Segurança</button><button id="refresh">Atualizar</button>
         </div>
         <div id="list">
           <div class="filters">
@@ -59,7 +59,7 @@
           </div>
           <div id="results"></div>
         </div>
-        <form id="config" hidden></form>
+        <form id="config" hidden></form><form id="passwordForm" hidden autocomplete="off"><h2>Alterar senha administrativa</h2><p>Use uma senha exclusiva. A troca encerra todas as sessões administrativas.</p><label>Senha atual<input type="password" name="currentPassword" autocomplete="current-password" required maxlength="256"></label><label>Nova senha<input type="password" name="newPassword" autocomplete="new-password" required minlength="12" maxlength="128"></label><label>Confirmar nova senha<input type="password" name="confirmPassword" autocomplete="new-password" required minlength="12" maxlength="128"></label><p class="password-rules">Mínimo de 12 caracteres, incluindo pelo menos 2 letras maiúsculas, 2 minúsculas, 2 números e 2 caracteres especiais.</p><button class="btn">Alterar senha e sair</button><p id="passwordNotice" role="status"></p></form>
       </div>
     </main>
   </body>
