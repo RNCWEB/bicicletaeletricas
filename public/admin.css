@@ -149,3 +149,96 @@ legend {
     padding: 10px 5px;
   }
 }
+.admin {
+  --green: var(--orange);
+}
+.admin:has(#login:not([hidden])) {
+  background:
+    linear-gradient(90deg, #0c0a09b3, transparent),
+    url("/sol.webp") center/cover;
+  min-height: 100svh;
+  color: white;
+}
+.admin:has(#login:not([hidden])) .bar {
+  background: none;
+}
+.admin:has(#login:not([hidden])) #error {
+  background: #fff;
+  border-radius: 15px;
+  max-width: 420px;
+}
+#login {
+  margin: 12vh 0 16px;
+  color: var(--ink);
+  border-radius: 28px;
+  padding: 36px;
+}
+#login .eyebrow {
+  margin-bottom: 20px;
+  color: #ae3507;
+}
+#login .btn {
+  min-height: 48px;
+  margin-top: 22px;
+}
+#metrics article,
+#config,
+.booking,
+.actions button {
+  border-radius: 18px;
+}
+.actions button {
+  padding: 9px 14px;
+}
+.selected {
+  color: #bd390d;
+}
+#config {
+  padding: 4vw;
+}
+.editor {
+  border-top: 1px solid #ccc;
+  padding: 20px 0;
+  align-items: center;
+}
+.editor img {
+  max-width: 100%;
+  height: 92px;
+  object-fit: contain;
+}
+.editor label {
+  margin: 0;
+}
+.editor .wide {
+  grid-column: span 2;
+}
+.editor .full {
+  grid-column: 1/-1;
+}
+.editor legend {
+  padding-right: 20px;
+}
+#notice {
+  margin: 14px 0;
+}
+@media (max-width: 540px) {
+  .bar {
+    font-size: 12px;
+    gap: 10px;
+  }
+  .bar .logo {
+    font-size: 24px;
+  }
+  .editor {
+    gap: 8px;
+  }
+  .editor label {
+    font-size: 13px;
+  }
+  .editor input[type="file"] {
+    font-size: 12px;
+  }
+  #login {
+    padding: 25px;
+  }
+}

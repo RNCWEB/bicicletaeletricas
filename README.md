@@ -1,6 +1,6 @@
 # Orla. — aluguel de bicicletas elétricas
 
-Aplicação em português para uma loja em Piúma, ES. Site em `/` e administração em `/admin`. Usa Node.js 24, Express, SQLite e JavaScript nativo. Fotos ilustrativas geradas para o projeto. A fonte DM Sans é servida localmente.
+Aplicação em português para uma loja em Piúma, ES. Site em `/` e administração em `/admin`. Usa Node.js 24, Express, SQLite e JavaScript nativo. Fotos ilustrativas geradas para o projeto. As fontes Anton e DM Sans são servidas localmente. A cena ilustrativa da V8 Pro tem três iluminações. O som opcional de ondas é sintetizado no navegador.
 
 ## Execução
 
@@ -18,7 +18,7 @@ Abra http://localhost:3000 e consulte o arquivo privado `.env` para entrar em ht
 
 ## Operação
 
-- Em **Frota e loja**, ajuste as quantidades, preços em reais inteiros, endereço e horário diário. Estoque zero pausa o modelo. Confira as reservas existentes antes de reduzir a frota ou mudar a loja. Reservas anteriores preservam preço, horário e endereço.
+- Em **Frota e loja**, edite nomes, descrições e fotos dos quatro modelos. Prefira fotos em fundo branco. O navegador converte o arquivo selecionado em WebP e o servidor salva a imagem no SQLite. A cena de abertura é independente do catálogo. Ajuste as quantidades, preços em reais inteiros, endereço e horário diário. Estoque zero pausa o modelo. Confira as reservas existentes antes de reaproveitar uma posição do catálogo, reduzir a frota ou mudar a loja. Reservas anteriores preservam nome do modelo, preço, horário e endereço.
 - As reservas são por bicicleta, em horas cheias, nos próximos 90 dias (UTC−3). A diária termina no fechamento do dia escolhido. A disponibilidade considera cada hora ocupada. A transação de confirmação verifica novamente a capacidade e o preço.
 - O cliente salva o comprovante e consulta a reserva com código e telefone. Pode cancelar uma reserva sem pagamento antes do início. A equipe pode cancelar uma reserva antes de marcar a retirada.
 - O pagamento ocorre presencialmente. O painel **registra** o recebimento e a devolução. Cobranças, estornos, comunicação com o cliente e verificação de identidade são manuais. Atualize o painel para obter novas reservas. O estoque é calculado pelos horários previstos. Em caso de atraso ou manutenção, ajuste o estoque para evitar novas reservas sem cobertura.
@@ -36,4 +36,4 @@ docker build -t orla .
 docker run -d --name orla --restart unless-stopped --env-file .env -v orla-data:/app/data -p 127.0.0.1:3000:3000 orla
 ```
 
-5. Teste reserva e cancelamento pelo domínio final. Controle os acessos administrativos e monitore tentativas de abuso. Para mudar os quatro modelos e suas descrições, atualize o catálogo em server.js e public/app.js, os arquivos WebP e migre os registros existentes preservando os identificadores.
+5. Teste reserva e cancelamento pelo domínio final. Controle os acessos administrativos e monitore tentativas de abuso.

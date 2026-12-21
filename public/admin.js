@@ -93,7 +93,7 @@ function render() {
       "</small></div><div><b>" +
       period(r) +
       "</b>" +
-      data.bikes[r.bike].name +
+      esc(r.model) +
       " · " +
       money(r.total) +
       "<small>" +
@@ -162,9 +162,7 @@ function config() {
     data.bikes
       .map(
         (b) =>
-          "<fieldset><legend>" +
-          b.name +
-          "</legend>" +
+          `<fieldset class="editor"><legend>Bike 0${b.id + 1}</legend><img alt="" src="/foto/${b.id}?t=${Date.now()}"><label class="wide">Foto do catálogo<input type="file" accept="image/jpeg,image/png,image/webp" name="image${b.id}"></label><label class="full">Modelo<input required minlength="2" maxlength="40" name="name${b.id}" value="${esc(b.name)}"></label><label class="full">Descrição<textarea rows="2" maxlength="180" name="description${b.id}">${esc(b.description)}</textarea></label>` +
           number("Estoque", "qty" + b.id, b.qty, 0, 999) +
           number("Hora", "hour" + b.id, b.hour, 1) +
           number("Diária", "day" + b.id, b.day, 1) +
@@ -173,15 +171,41 @@ function config() {
       .join("") +
     '<button class="btn">Salvar alterações</button><p id="notice" role="status"></p>';
 }
+async function compress(file) {
+  if (!file?.size) return;
+  if (file.size > 12000000)
+    throw Object.assign(Error("Escolha uma imagem com até 12 MB."), {
+      status: 400,
+    });
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1000 / bitmap.width, 800 / bitmap.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const result = canvas.toDataURL("image/webp", 0.84);
+  if (!result.startsWith("data:image/webp") || result.length > 699999)
+    throw Object.assign(
+      Error("Escolha uma imagem menor ou use um navegador com suporte a WebP."),
+      { status: 400 },
+    );
+  return result.split(",")[1];
+}
 $("#config").onsubmit = (e) => {
   e.preventDefault();
   const form = new FormData(e.target);
   submit(e.target, async () => {
-    const bikes = data.bikes.map(({ id }) => ({
-      qty: +form.get("qty" + id),
-      hour: +form.get("hour" + id),
-      day: +form.get("day" + id),
-    }));
+    const bikes = await Promise.all(
+      data.bikes.map(async ({ id }) => ({
+        name: form.get("name" + id),
+        description: form.get("description" + id),
+        image: await compress(form.get("image" + id)),
+        qty: +form.get("qty" + id),
+        hour: +form.get("hour" + id),
+        day: +form.get("day" + id),
+      })),
+    );
     try {
       await api("admin/config", {
         address: form.get("address"),

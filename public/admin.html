@@ -13,11 +13,13 @@
   </head>
   <body class="admin">
     <div class="bar">
-      <a class="logo" href="/">orla.</a> Administração<a href="/">Ver site ↗</a
+      <a class="logo" href="/"><img src="/icon.svg" alt="" />Orla</a>
+      Administração<a href="/">Ver site</a
       ><button id="logout" hidden>Sair</button>
     </div>
     <main>
       <form id="login" hidden>
+        <div class="eyebrow">Equipe Orla</div>
         <h2>Acesso restrito</h2>
         <label
           >Senha administrativa<input
@@ -28,11 +30,12 @@
       </form>
       <p role="alert" id="error"></p>
       <div id="panel" hidden>
+        <h2>Visão geral</h2>
         <section id="metrics"></section>
         <div class="tabs">
           <button class="selected" id="reservations">Reservas</button
           ><button id="settings">Frota e loja</button
-          ><button id="refresh">Atualizar ↻</button>
+          ><button id="refresh">Atualizar</button>
         </div>
         <div id="list">
           <div class="filters">

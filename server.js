@@ -16,11 +16,53 @@ CREATE TABLE IF NOT EXISTS bikes(id INTEGER PRIMARY KEY,name TEXT,qty INTEGER,ho
 CREATE TABLE IF NOT EXISTS shop(id INTEGER PRIMARY KEY, address TEXT, opens INTEGER, closes INTEGER);
 CREATE TABLE IF NOT EXISTS bookings(code TEXT PRIMARY KEY, bike INTEGER, date TEXT, start INTEGER, end INTEGER, total INTEGER, name TEXT, phone TEXT, address TEXT, status TEXT DEFAULT 'Reservada', paid INTEGER DEFAULT 0);
 CREATE INDEX IF NOT EXISTS availability ON bookings(bike,date,status);
-INSERT OR IGNORE INTO bikes VALUES (0,'Orla Urbana',4,30,140),(1,'Orla Areia',3,40,180),(2,'Orla Trail',2,45,200),(3,'Orla Coral',3,30,140);
+INSERT OR IGNORE INTO bikes(id,name,qty,hour,day) VALUES (0,'Orla Urbana',4,30,140),(1,'Orla Areia',3,40,180),(2,'Orla Trail',2,45,200),(3,'Orla Coral',3,30,140);
 INSERT OR IGNORE INTO shop VALUES(1,'Quiosque Orla, Av. Beira Mar, Piúma – ES',8,18);`);
 const all = (q, ...args) => db.prepare(q).all(...args),
   one = (q, ...args) => db.prepare(q).get(...args),
   run = (q, ...args) => db.prepare(q).run(...args);
+// Snapshot the model on each booking before migrating the sample fleet.
+if (
+  !all("PRAGMA table_info(bookings)").some((column) => column.name === "model")
+) {
+  transaction(() => {
+    db.exec(`ALTER TABLE bookings ADD COLUMN model TEXT;
+ UPDATE bookings SET model=(SELECT name FROM bikes WHERE id=bookings.bike);
+ ALTER TABLE bikes ADD COLUMN description TEXT;
+ CREATE TABLE photos (bike INTEGER PRIMARY KEY, content BLOB);`);
+    const lineup = [
+      [
+        "Orla Urbana",
+        "V8 Pro",
+        "Visual retrô, banco alongado e pneus largos para curtir o calçadão.",
+      ],
+      [
+        "Orla Areia",
+        "V8",
+        "Quadro claro e banco caramelo para um passeio sem pressa.",
+      ],
+      [
+        "Orla Trail",
+        "V8 Max",
+        "Bateria dupla para quem quer esticar o passeio pela costa.",
+      ],
+      [
+        "Orla Coral",
+        "H9",
+        "Suspensão traseira e acabamento laranja para explorar a cidade.",
+      ],
+    ];
+    lineup.forEach(([old, name, description], id) =>
+      run(
+        "UPDATE bikes SET name=?,description=? WHERE id=? AND name=?",
+        name,
+        description,
+        id,
+        old,
+      ),
+    );
+  });
+}
 function check(ok, message = "Dados inválidos.", status = 400) {
   if (!ok) throw Object.assign(Error(message), { status });
 }
@@ -93,6 +135,21 @@ app.use(
 );
 if (process.env.PROXY_HOPS)
   app.set("trust proxy", Number(process.env.PROXY_HOPS));
+app.get("/display.woff2", (req, res) =>
+  res.sendFile(
+    __dirname +
+      "/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2",
+    { maxAge: "7d" },
+  ),
+);
+app.get("/foto/:id", (req, res) => {
+  const id = Number(req.params.id);
+  check(integer(id, 0, 3));
+  const photo = one("SELECT content FROM photos WHERE bike=?", id);
+  res.set("Cache-Control", "no-cache");
+  if (photo) return res.type("webp").send(Buffer.from(photo.content));
+  res.sendFile(__dirname + "/public/model" + id + ".webp");
+});
 app.get("/font.woff2", (req, res) =>
   res.sendFile(
     __dirname +
@@ -109,6 +166,7 @@ app.use(
     },
   }),
 );
+const parseSmall = express.json({ limit: "4kb" });
 const limit = (max) =>
   rateLimit({
     windowMs: 600000,
@@ -118,14 +176,15 @@ const limit = (max) =>
 app.use(
   "/api",
   limit(500),
-  express.json({ limit: "4kb" }),
+  (req, res, next) =>
+    req.path === "/admin/config" ? next() : parseSmall(req, res, next),
   (req, res, next) => {
     res.set("Cache-Control", "no-store");
     if (req.method !== "GET")
       check(
         req.is("application/json") &&
-          req.body &&
-          typeof req.body === "object" &&
+          (req.path === "/admin/config" ||
+            (req.body && typeof req.body === "object")) &&
           req.get("sec-fetch-site") !== "cross-site",
       );
     next();
@@ -150,15 +209,16 @@ app.post("/api/book", limit(20), (req, res) => {
       const slot = slots(req.body).find((s) => s.start === start);
       check(
         slot &&
+          req.body.model === bikes()[bike].name &&
           slot.total === total &&
           slot.address === address &&
           slot.end === end,
-        "A disponibilidade ou o valor mudou. Consulte novamente.",
+        "A disponibilidade, a bike ou o valor mudou. Atualize a página e consulte novamente.",
         409,
       );
       const code = randomBytes(8).toString("hex").toUpperCase();
       run(
-        "INSERT INTO bookings(code,bike,date,start,end,total,name,phone,address) VALUES(?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO bookings(code,bike,date,start,end,total,name,phone,address,model) VALUES(?,?,?,?,?,?,?,?,?,(SELECT name FROM bikes WHERE id=?))",
         code,
         bike,
         date,
@@ -168,6 +228,7 @@ app.post("/api/book", limit(20), (req, res) => {
         name.trim(),
         phone,
         address,
+        bike,
       );
       return one("SELECT * FROM bookings WHERE code=?", code);
     }),
@@ -226,8 +287,8 @@ app.get("/api/admin", (req, res) =>
     bookings: all("SELECT * FROM bookings ORDER BY date DESC,start,code"),
   }),
 );
-app.post("/api/admin/config", (req, res) => {
-  const { opens, closes, address, bikes } = req.body;
+app.post("/api/admin/config", express.json({ limit: "3mb" }), (req, res) => {
+  const { opens, closes, address, bikes } = req.body || {};
   check(
     integer(opens, 0, 22) &&
       integer(closes, opens + 1, 23) &&
@@ -244,7 +305,32 @@ app.post("/api/admin/config", (req, res) => {
       opens,
       closes,
     );
-    bikes.forEach(({ qty, hour, day }, id) => {
+    bikes.forEach(({ qty, hour, day, name, description, image }, id) => {
+      check(
+        typeof name === "string" &&
+          name.trim().length >= 2 &&
+          name.length <= 40 &&
+          typeof description === "string" &&
+          description.length <= 180,
+        "Revise o nome e a descrição das bikes.",
+      );
+      if (image) {
+        check(typeof image === "string" && image.length < 700000);
+        const content = Buffer.from(image, "base64");
+        check(
+          content.toString("ascii", 0, 4) === "RIFF" &&
+            content.toString("ascii", 8, 12) === "WEBP",
+          "Imagem inválida.",
+        );
+        run("INSERT OR REPLACE INTO photos VALUES(?,?)", id, content);
+      }
+      run(
+        "UPDATE bikes SET name=?,description=? WHERE id=?",
+        name.trim(),
+        description.trim(),
+        id,
+      );
+
       check(
         integer(qty, 0, 999) && integer(hour, 1, 9999) && integer(day, 1, 9999),
       );
@@ -273,14 +359,12 @@ app.post("/api/admin/status", (req, res) => {
 });
 app.use((err, req, res, next) => {
   if (!err.status) console.error(err);
-  res
-    .status(err.status || 500)
-    .json({
-      error:
-        err.status && !err.type
-          ? err.message
-          : "Não foi possível concluir. Tente novamente.",
-    });
+  res.status(err.status || 500).json({
+    error:
+      err.status && !err.type
+        ? err.message
+        : "Não foi possível concluir. Tente novamente.",
+  });
 });
 module.exports = app;
 if (require.main === module) app.listen(process.env.PORT || 3000, "0.0.0.0");

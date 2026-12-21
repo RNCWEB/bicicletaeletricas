@@ -32,6 +32,7 @@ test("autenticação e disponibilidade com reservas simultâneas", async () => {
   const b = {
     ...s,
     ...slots[1],
+    model: bikes[0].name,
     name: "Cliente Exemplo",
     phone: "28999999999",
   };
@@ -56,6 +57,27 @@ test("autenticação e disponibilidade com reservas simultâneas", async () => {
   await call("admin/status", { code: next.code, status: "Devolvida" });
   const admin = await call("admin");
   assert.equal(admin.bookings.find((r) => r.code === next.code).paid, 1);
+  bikes[0].name = "Nova bike";
+  bikes[0].description = "Modelo atualizado";
+  await call("admin/config", { bikes, ...shop });
+  assert.equal(
+    (await call("reservation", { phone: b.phone, code })).model,
+    "V8 Pro",
+  );
+  await call("book", b, 409);
   await call("admin/logout", {});
   await call("admin", null, 401);
+});
+
+test("reabre o banco após a migração da frota", () => {
+  const { execFileSync } = require("node:child_process");
+  const fs = require("node:fs");
+  const dir = fs.mkdtempSync("data/restart-");
+  try {
+    const env = { ...process.env, DB_PATH: dir + "/db.sqlite" };
+    for (let i = 0; i < 2; i++)
+      execFileSync(process.execPath, ["-e", "require('./server')"], { env });
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
 });

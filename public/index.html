@@ -1,13 +1,20 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-    <link rel="icon" href="/icon.svg" />
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Orla. • Aluguel de bicicletas elétricas em Piúma, ES</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orla — Aluguel de bikes elétricas em Piúma, ES</title>
     <meta
       name="description"
-      content="Explore a orla de Piúma de bicicleta elétrica. Escolha seu modelo, consulte os horários e reserve por hora ou diária."
+      content="Reserve uma V8 Pro por hora ou diária em Piúma. Conheça a Cidade das Conchas de bike elétrica, do Corujão à Ilha do Gambá."
+    />
+    <link rel="icon" href="/icon.svg" />
+    <link
+      rel="preload"
+      href="/display.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <link
       rel="preload"
@@ -19,235 +26,267 @@
     <link rel="stylesheet" href="/style.css" />
     <script src="/common.js" defer></script>
     <script src="/app.js" defer></script>
+    <script src="/beach.js" defer></script>
   </head>
   <body>
-    <header>
-      <a class="logo" href="/">orla.</a>
-      <nav id="menu">
-        <a href="#bicicletas">Bicicletas</a><a href="#como">Como funciona</a
-        ><a href="#rotas">Rotas</a><button data-lookup>Minha reserva</button>
-      </nav>
-      <a class="btn" href="#reservar">Reservar</a
-      ><button
-        id="hamb"
-        aria-label="Menu"
-        aria-expanded="false"
-        aria-controls="menu"
-      >
-        ☰
-      </button>
-    </header>
+    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="arr" viewBox="0 0 24 24">
+        <path d="M3 12h18m-8-8 8 8-8 8" />
+      </symbol>
+      <symbol id="pin" viewBox="0 0 24 24">
+        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+        <circle cx="12" cy="10" r="2.7" />
+      </symbol>
+      <symbol id="ticket" viewBox="0 0 24 24">
+        <path
+          d="M4 5h16q2 0 2 2v3a2 2 0 0 0 0 4v3q0 2-2 2H4q-2 0-2-2v-3a2 2 0 0 0 0-4V7q0-2 2-2ZM15 6v2m0 3v2m0 3v2"
+        />
+      </symbol>
+    </svg>
     <main>
-      <section class="hero">
+      <section class="hero" id="inicio">
+        <header>
+          <a class="logo" href="#inicio"><img src="/icon.svg" alt="" />Orla</a>
+          <nav id="menu">
+            <a href="#inicio">Início</a><a href="#bicicletas">Bikes</a
+            ><a href="#rotas">Roteiros</a><a href="#como">Como funciona</a
+            ><button data-lookup>Minha reserva</button>
+          </nav>
+          <div class="right">
+            <button data-lookup>
+              <svg><use href="#ticket" /></svg>Minha reserva</button
+            ><button class="btn" data-book>
+              Reservar <svg class="ne"><use href="#arr" /></svg></button
+            ><button
+              id="hamb"
+              aria-label="Menu"
+              aria-expanded="false"
+              aria-controls="menu"
+            >
+              <svg><path d="M2 8h20M2 16h20" /></svg>
+            </button>
+          </div>
+        </header>
         <div class="scene">
           <img
-            src="/orla.webp"
+            class="sky active"
+            src="/sol.webp"
+            alt="V8 Pro diante das ilhas de Piúma"
             fetchpriority="high"
-            alt="Bicicleta elétrica Orla Urbana com cestinha no calçadão à beira-mar"
-            width="1923"
-            height="818"
           />
-          <svg viewBox="0 0 1923 818" aria-hidden="true">
-            <defs>
-              <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0.84" stop-color="#f4f1e9" />
-                <stop offset=".88" stop-color="#f4f1e9" stop-opacity=".52" />
-                <stop offset=".96" stop-color="#f4f1e9" stop-opacity=".85" />
-                <stop offset="1" stop-color="#f4f1e9" />
-              </linearGradient>
-            </defs>
-            <path
-              fill="url(#fade)"
-              d="M0 0H704L637 329Q574 323 595 370L597 385L562 413L540 471L546 478Q509 586 562 685L527 818H0Z"
-            />
-          </svg>
-          <div class="lamp"></div>
-          <button
-            id="explore"
-            aria-label="Conhecer a bicicleta Orla Urbana"
-          ></button>
-          <button
-            class="pin"
-            data-tip="Guidão elevado|Postura mais ereta para aproveitar a vista."
-            aria-label="Guidão"
-          >
-            +
-          </button>
-          <button
-            class="pin"
-            data-tip="Bateria integrada|Assistência elétrica enquanto você pedala."
-            aria-label="Bateria"
-          >
-            +
-          </button>
-          <button
-            class="pin"
-            data-tip="Farol dianteiro|Toque de novo para apagar a luz."
-            aria-label="Farol"
-          >
-            +
-          </button>
-          <div id="tip" hidden></div>
+          <img class="sky" data-src="/dia.webp" alt="" /><img
+            class="sky"
+            data-src="/noite.webp"
+            alt=""
+          />
+          <div class="glow"></div>
+          <div class="hotspots">
+            <button
+              class="spot light"
+              aria-label="Farol"
+              aria-expanded="false"
+            ></button>
+            <button
+              class="spot battery"
+              aria-label="Bateria"
+              aria-expanded="false"
+            ></button>
+            <button
+              class="spot wheel"
+              aria-label="Pneus"
+              aria-expanded="false"
+            ></button>
+            <div id="tip" hidden>
+              <button aria-label="Fechar detalhe">×</button
+              ><small>V8 PRO</small>
+              <h3></h3>
+              <p></p>
+              <button class="link" data-book>Reservar bike →</button>
+            </div>
+          </div>
         </div>
         <div class="intro">
-          <h1>Vá além<br />da orla.</h1>
-          <p>Piúma, no seu ritmo.</p>
-          <a href="#bicicletas" class="btn">Escolher bicicleta</a>
-        </div>
-        <button class="dark" id="rates">
-          Aluguel por hora ou diária <span class="arrow">→</span>
-        </button>
-      </section>
-      <form id="reservar">
-        <label
-          >Modelo<select id="model" required>
-            <option value="">Escolha um modelo</option>
-          </select></label
-        >
-        <label
-          >Data<span id="dateText">Selecione a data</span
-          ><input id="date" type="date" required aria-label="Data"
-        /></label>
-        <label
-          >Duração<select id="duration" required>
-            <option value="">Por quanto tempo?</option>
-            <option value="1">1 hora</option>
-            <option value="2">2 horas</option>
-            <option value="3">3 horas</option>
-            <option value="4">4 horas</option>
-            <option value="0">Diária</option>
-          </select></label
-        >
-        <button class="btn">Consultar disponibilidade</button>
-      </form>
-      <div id="estimate" hidden></div>
-      <div id="warning" role="alert"></div>
-      <section class="routes" id="rotas">
-        <div class="map">
-          <img
-            src="coast.webp"
-            alt="Ilustração aérea do litoral"
-            loading="lazy"
-            width="1400"
-            height="700"
-          />
-          <svg viewBox="0 0 1774 887" aria-hidden="true">
-            <path
-              id="trail"
-              d="M132 782 Q232 652 366 598 T605 455 Q635 422 724 391 T1014 247 C1120 181 1090 132 1218 116 S1384 104 1419 95"
-              stroke="#e5f334"
-              stroke-width="9"
-              fill="none"
-              stroke-linecap="round"
-            />
-            <g fill="#dce837" stroke="white" stroke-width="4">
-              <circle cx="366" cy="598" r="13" />
-              <circle cx="724" cy="391" r="13" />
-              <circle cx="1014" cy="247" r="13" />
-              <circle cx="1218" cy="116" r="13" />
-            </g>
-            <g id="rider" transform="translate(132 782)">
-              <circle r="58" fill="#0b1714" stroke="#dbe83c" stroke-width="6" />
-              <g
-                fill="none"
-                stroke="white"
-                stroke-width="4"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-              >
-                <circle cx="-24" cy="9" r="14" />
-                <circle cx="24" cy="9" r="14" />
-                <path
-                  d="M-24 9L-12 -11H16L-2 9H-24M-2 9L-16 -18H-22M-16 -18H-10M24 9L14 -20H23"
-                />
-              </g>
-            </g>
-          </svg>
-        </div>
-        <div>
-          <h2>Um novo jeito<br />de explorar.</h2>
+          <div class="eyebrow">
+            <svg><use href="#pin" /></svg>Piúma, Espírito Santo
+          </div>
+          <h1>
+            Piúma
+            <img src="eletrica.webp" alt="Elétrica" fetchpriority="high" />
+          </h1>
           <p>
-            Do calçadão às praias mais tranquilas, escolha sua próxima parada em
-            Piúma.
+            Alugue uma bike elétrica e descubra a<br />Cidade das Conchas no seu
+            ritmo.
           </p>
-          <button id="destinations" class="link">
-            Descobrir rotas <span class="arrow">→</span>
+          <a class="btn" href="#bicicletas"
+            >Escolher minha bike <svg><use href="#arr" /></svg
+          ></a>
+        </div>
+        <div class="hero-tools">
+          <button id="sound" aria-pressed="false">
+            <span class="equalizer"><i></i><i></i><i></i><i></i><i></i></span
+            >Som do mar
           </button>
+          <a class="scroll" href="#bicicletas" aria-label="Role para explorar"
+            ><svg><use href="#arr" /></svg
+          ></a>
+          <div class="day">
+            <span aria-live="polite">Pôr do sol</span>
+            <div role="group" aria-label="Mudar luz do cenário">
+              <button aria-label="Manhã" aria-pressed="false" data-sky="1">
+                <svg>
+                  <circle cx="12" cy="12" r="4" />
+                  <path
+                    d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                  />
+                </svg>
+              </button>
+              <button aria-label="Pôr do sol" aria-pressed="true" data-sky="0">
+                <svg>
+                  <path
+                    d="M2 17h20M6 21h12M6 17a6 6 0 0 1 12 0M12 3v4M4 8l2 2m14-2-2 2"
+                  />
+                </svg>
+              </button>
+              <button aria-label="Noite" aria-pressed="false" data-sky="2">
+                <svg><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" /></svg>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
       <section class="block" id="bicicletas">
-        <h2>Escolha sua elétrica.</h2>
-        <div class="grid" id="fleet"></div>
-      </section>
-      <section class="block" id="como">
-        <h2>Como funciona</h2>
-        <div class="grid steps">
-          <article>
-            <b>01</b>
-            <h3>Escolha seu passeio</h3>
-            <p>
-              Selecione a bicicleta, o dia e a duração. Consulte os horários
-              livres e confira o valor total.
-            </p>
-          </article>
-          <article>
-            <b>02</b>
-            <h3>Reserve e retire</h3>
-            <p>
-              Guarde o código da reserva e leve um documento com foto. Você paga
-              na retirada.
-            </p>
-          </article>
-          <article>
-            <b>03</b>
-            <h3>Pedale por Piúma</h3>
-            <p>
-              Use o capacete, respeite a sinalização e devolva a bicicleta no
-              mesmo ponto até o horário combinado.
-            </p>
-          </article>
+        <div class="eyebrow">Nossa frota</div>
+        <div class="title">
+          <h2>Escolha sua bike<span>.</span></h2>
+          <button class="link" id="rates">
+            Comparar tarifas <svg class="ne"><use href="#arr" /></svg>
+          </button>
         </div>
-        <a class="btn" href="#reservar">Reservar agora</a>
+        <div class="collection">
+          <div id="fleet"></div>
+          <div id="display">
+            <div id="number"></div>
+            <img alt="" id="bikePhoto" />
+            <div class="pager">
+              <button aria-label="Bike anterior" id="prev">
+                <svg><use href="#arr" /></svg></button
+              ><span id="count"></span
+              ><button aria-label="Próxima bike" id="next">
+                <svg><use href="#arr" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="warning" role="alert"></div>
       </section>
-      <section class="block info">
+      <section class="block" id="rotas">
+        <div class="eyebrow">Guia local</div>
+        <h2>Do Corujão à Ilha<span>.</span></h2>
+        <div class="routes">
+          <button>
+            <img loading="lazy" src="rota0.webp" alt="" /><small
+              >01 / A orla</small
+            ><b>Praia de Piúma</b>
+          </button>
+          <button>
+            <img loading="lazy" src="rota1.webp" alt="" /><small
+              >02 / Natureza</small
+            ><b>Ilha do Gambá</b>
+          </button>
+          <button>
+            <img loading="lazy" src="rota2.webp" alt="" /><small
+              >03 / Fim de tarde</small
+            ><b>Corujão</b>
+          </button>
+        </div>
+      </section>
+      <section class="block info" id="como">
         <div>
-          <h2>Antes de sair.</h2>
+          <div class="eyebrow">Como funciona</div>
+          <h2>Antes do rolê<span>.</span></h2>
           <p id="location"></p>
+          <button class="btn" data-book>
+            Reservar agora <svg class="ne"><use href="#arr" /></svg>
+          </button>
         </div>
         <div>
+          <details open>
+            <summary>Como reservo minha bike?</summary>
+            <p>
+              Escolha a bike, a data e o tempo de uso. Selecione um horário
+              livre, informe seu nome e telefone e salve o comprovante. Você
+              paga na retirada.
+            </p>
+          </details>
           <details>
             <summary>Como funciona a diária?</summary>
             <p>
-              A diária vai do horário de retirada até o fechamento no mesmo dia.
-              O valor é fixo, mesmo se você retirar mais tarde.
+              Você pode usar a bike da retirada até o fechamento no mesmo dia. O
+              preço da diária é fixo. Se for pedalar por poucas horas, compare
+              as tarifas antes de reservar.
             </p>
           </details>
           <details>
-            <summary>Como cancelar minha reserva?</summary>
+            <summary>O que preciso levar?</summary>
             <p>
-              Antes da retirada, informe o código e o telefone em Minha reserva.
-              Se já pagou, procure a equipe no ponto de retirada.
+              Leve um documento com foto e o código da reserva. Na retirada,
+              confira os freios, o nível da bateria e as orientações da equipe.
+              Use capacete e respeite as regras de circulação.
+            </p>
+          </details>
+          <details>
+            <summary>Onde devolvo a bike?</summary>
+            <p>
+              Volte ao ponto de retirada até a hora combinada. O endereço e o
+              horário aparecem no seu comprovante.
+            </p>
+          </details>
+          <details>
+            <summary>Posso cancelar?</summary>
+            <p>
+              Sim. Antes da retirada, use seu código e telefone para cancelar
+              uma reserva em aberto. Para valores já pagos, procure a equipe da
+              loja.
             </p>
             <button class="link" data-lookup>Minha reserva →</button>
-          </details>
-          <details>
-            <summary>Preciso pedalar?</summary>
-            <p>
-              Sim. O motor elétrico ajuda enquanto você pedala. A autonomia
-              varia com o terreno e o nível de assistência.
-            </p>
           </details>
         </div>
       </section>
     </main>
     <footer>
-      <a class="logo" href="/">orla.</a
+      <a class="logo" href="#inicio"><img src="/icon.svg" alt="" />Orla</a
       ><button data-lookup>Minha reserva</button
       ><button id="privacy">Privacidade</button
-      ><a href="/admin">Área administrativa</a>
+      ><a href="/admin">Administração</a
+      ><a href="#inicio" aria-label="Voltar ao topo"
+        ><svg><use href="#arr" /></svg
+      ></a>
     </footer>
-    <dialog>
-      <button id="close" aria-label="Fechar">×</button>
+    <dialog id="picker">
+      <button class="close" aria-label="Fechar">×</button>
+      <div class="eyebrow">Reserva online</div>
+      <h2>Seu passeio</h2>
+      <form id="reservar">
+        <label>Bike<select id="model" required></select></label>
+        <div id="estimate"></div>
+        <label>Data<input id="date" type="date" required /></label>
+        <label
+          >Duração<select id="duration" required>
+            <option value="1">1 hora</option>
+            <option value="2">2 horas</option>
+            <option value="3">3 horas</option>
+            <option value="4">4 horas</option>
+            <option value="0">Diária até o fechamento</option>
+          </select></label
+        >
+        <button class="btn">
+          Consultar disponibilidade <svg><use href="#arr" /></svg>
+        </button>
+      </form>
+      <p id="queryError" role="alert"></p>
+    </dialog>
+    <dialog id="result">
+      <button class="close" aria-label="Fechar">×</button>
       <div id="content"></div>
       <p role="alert" id="error"></p>
     </dialog>
