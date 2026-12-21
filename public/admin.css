@@ -276,3 +276,5 @@ legend {
 .editor img[hidden] + .photos {
   grid-column: 1/-1;
 }
+
+#passwordForm{max-width:620px;margin:2rem auto;padding:clamp(1rem,3vw,2rem);border:1px solid currentColor;border-radius:12px}#passwordForm label{display:block;margin:1rem 0}#passwordForm input{width:100%}.password-rules{font-size:.9rem;line-height:1.6;opacity:.8}
