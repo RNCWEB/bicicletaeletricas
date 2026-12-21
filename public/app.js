@@ -279,9 +279,8 @@ function phone() {
 function receipt(r, fresh = false) {
   show(
     fresh ? "Reserva confirmada!" : r.status,
-    "<p>Guarde o código para consultar sua reserva.</p><strong>" +
-      r.code +
-      "</strong><p>" +
+    "<p>Seu código exclusivo de reserva foi gerado. Guarde-o para consultar ou cancelar seu passeio.</p>" +
+      '<div class="reservation-code" role="group" aria-label="Código da reserva"><strong id="reservationCode">' + esc(r.code) + '</strong><button type="button" class="link" id="copyCode">Copiar código</button></div><p>' +
       esc(r.name) +
       "<br>" +
       esc(r.model) +
@@ -302,6 +301,10 @@ function receipt(r, fresh = false) {
         ? '<p><button class="link" id="cancel">Cancelar reserva</button></p>'
         : ""),
   );
+  $("#copyCode").onclick = async () => {
+    try { await navigator.clipboard.writeText(r.code); $("#copyCode").textContent = "Código copiado!"; }
+    catch { $("#reservationCode").focus?.(); $("#copyCode").textContent = "Selecione e copie o código acima"; }
+  };
   $("#save").onclick = () => {
     const a = document.createElement("a");
     const file = new Blob(
@@ -356,7 +359,7 @@ document.querySelectorAll("[data-lookup]").forEach(
     (btn.onclick = () => {
       show(
         "Minha reserva",
-        '<form><label>Código da reserva<input id="code" required maxlength="16"></label>' +
+        '<form><label>Código da reserva<input id="code" required maxlength="40" autocapitalize="characters" spellcheck="false"></label>' +
           phoneField +
           '<button class="btn">Consultar reserva</button></form>',
       );
