@@ -242,3 +242,37 @@ legend {
     padding: 25px;
   }
 }
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.photos label {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  color: white;
+  padding: 11px 16px;
+  border-radius: 30px;
+  cursor: pointer;
+}
+.photos label:focus-within {
+  outline: 3px solid var(--orange);
+}
+.photos input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#config button:not([type]) {
+  position: sticky;
+  bottom: 14px;
+  box-shadow: 0 3px 20px #0002;
+}
+#newBike {
+  margin: 20px 0;
+}
+.editor img[hidden] + .photos {
+  grid-column: 1/-1;
+}

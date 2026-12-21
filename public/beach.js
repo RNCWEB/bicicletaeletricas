@@ -1,43 +1,4 @@
-const scene = $(".scene"),
-  tip = $("#tip"),
-  points = [...document.querySelectorAll(".spot")];
-const features = [
-  [
-    "Farol circular",
-    "Um aro de luz marca o visual da V8 Pro. Mude a cena para a noite e veja o farol em ação.",
-  ],
-  [
-    "Bateria no quadro",
-    "A autonomia muda com o percurso e a assistência. Confira a carga com a equipe na retirada.",
-  ],
-  [
-    "Pneus largos",
-    "O perfil largo ajuda na estabilidade. Prefira vias pavimentadas e evite areia solta.",
-  ],
-];
-function closeTip() {
-  tip.hidden = true;
-  points.forEach((el) => el.setAttribute("aria-expanded", false));
-}
-points.forEach(
-  (el, index) =>
-    (el.onclick = () => {
-      const active = el.getAttribute("aria-expanded") === "true";
-      closeTip();
-      if (active) return;
-      el.setAttribute("aria-expanded", "true");
-      $("#tip h3").textContent = features[index][0];
-      $("#tip p").textContent = features[index][1];
-      tip.hidden = false;
-    }),
-);
-document.addEventListener("click", (e) => {
-  if (!e.target.closest(".spot,#tip")) closeTip();
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeTip();
-});
-$("#tip button").onclick = closeTip;
+const scene = $(".scene");
 let request = 0;
 const skies = document.querySelectorAll(".sky");
 document.querySelectorAll("[data-sky]").forEach(
@@ -99,8 +60,8 @@ function surf() {
     for (let j = 0; j < channel.length; j++) channel[j] = Math.random() * 2 - 1;
   }
   for (const [frequency, volume, rate] of [
-    [360, 0.38, 0.151],
-    [1700, 0.07, 0.185],
+    [360, 0.15, 0.151],
+    [1700, 0.03, 0.185],
   ]) {
     const noise = ctx.createBufferSource(),
       filter = ctx.createBiquadFilter(),
@@ -121,14 +82,16 @@ function surf() {
   }
   return ctx;
 }
-$("#sound").onclick = async () => {
+function startSea() {
+  if (document.hidden || !window.AudioContext) return;
   try {
-    if (!audio) audio = surf();
-    if ($("#sound").getAttribute("aria-pressed") === "true")
-      await audio.suspend();
-    else await audio.resume();
-    $("#sound").setAttribute("aria-pressed", audio.state === "running");
-  } catch {
-    $("#sound").textContent = "Áudio indisponível";
-  }
-};
+    audio ??= surf();
+    if (audio.state !== "running") audio.resume().catch(() => {});
+  } catch {}
+}
+for (const event of ["click", "touchend", "keydown"])
+  document.addEventListener(event, startSea, { passive: true });
+document.addEventListener("visibilitychange", () =>
+  document.hidden ? audio?.suspend().catch(() => {}) : startSea(),
+);
+startSea();

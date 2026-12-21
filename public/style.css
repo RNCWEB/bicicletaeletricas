@@ -89,7 +89,6 @@ header,
 .eyebrow,
 .link,
 .hero-tools,
-#sound,
 .day,
 .day > div,
 [data-lookup],
@@ -257,8 +256,7 @@ header svg {
   z-index: 2;
 }
 .eyebrow,
-.routes small,
-#tip small {
+.routes small {
   font-size: clamp(11px, 0.87vw, 17px);
   letter-spacing: 0.175em;
   font-weight: 760;
@@ -331,108 +329,11 @@ h1 img {
   width: 1.45em;
   height: 1.45em;
 }
-.hotspots {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-.spot {
-  position: absolute;
-  pointer-events: auto;
-  translate: -50% -50%;
-  display: grid;
-  place-content: center;
-  border-radius: 50%;
-  width: clamp(30px, 2.25vw, 52px);
-  aspect-ratio: 1;
-  border: 1.5px solid #fffd;
-  background: #1d15135c;
-  backdrop-filter: blur(7px);
-  box-shadow: 0 0 0 6px #fff3;
-}
-.spot:before,
-.spot:after {
-  content: "";
-  position: absolute;
-  left: 28%;
-  top: 48%;
-  width: 44%;
-  height: 1.6px;
-  background: white;
-  transition: rotate 0.3s;
-}
-.spot:after {
-  rotate: 90deg;
-}
-.spot:hover,
-.spot[aria-expanded="true"] {
-  background: var(--orange);
-  transform: scale(1.12);
-}
-.spot[aria-expanded="true"]:before {
-  rotate: 45deg;
-}
-.spot[aria-expanded="true"]:after {
-  rotate: 135deg;
-}
-.light {
-  left: 64%;
-  top: 32%;
-}
-.battery {
-  left: 73%;
-  top: 49%;
-}
-.wheel {
-  left: 55%;
-  top: 62%;
-}
-.glow {
-  position: absolute;
-  left: 62%;
-  top: 35%;
-  translate: -50% -50%;
-  width: 16%;
-  aspect-ratio: 1;
-  background: radial-gradient(#fff 4%, #fcf2bdad 19%, transparent 70%);
-  transition: opacity 0.45s;
-  opacity: 0;
-}
-.scene:has(.light:is(:hover, [aria-expanded="true"])) .glow {
-  opacity: 0.93;
-}
-#tip {
-  position: absolute;
-  right: 6%;
-  top: 56%;
-  max-width: 245px;
-  background: #141619ed;
-  border: 1px solid #fff4;
-  backdrop-filter: blur(16px);
-  padding: 20px;
-  border-radius: 20px;
-  animation: up 0.3s;
-  pointer-events: auto;
-  font-size: 14px;
-}
-#tip button:first-child,
 .close {
   position: absolute;
   right: 16px;
   top: 9px;
   font-size: 24px;
-}
-#tip small,
-#tip .link {
-  color: #ff7547;
-}
-#tip h3 {
-  font-size: 22px;
-  margin: 3px 0;
-}
-#tip p {
-  margin: 0 0 12px;
 }
 .hero-tools {
   position: absolute;
@@ -449,11 +350,9 @@ h1 img {
 .hero-tools a {
   pointer-events: auto;
 }
-#sound,
 .day {
   gap: 13px;
 }
-.equalizer,
 .scroll,
 .day button,
 .pager button {
@@ -463,41 +362,6 @@ h1 img {
   border-radius: 50%;
   width: 43px;
   height: 43px;
-}
-.equalizer {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.equalizer i {
-  width: 2px;
-  height: 6px;
-  background: currentColor;
-  border-radius: 5px;
-}
-.equalizer i:nth-child(2) {
-  height: 14px;
-  animation-delay: -0.23s;
-}
-.equalizer i:nth-child(3) {
-  height: 20px;
-  animation-delay: -0.52s;
-}
-.equalizer i:nth-child(4) {
-  height: 11px;
-  animation-delay: -0.68s;
-}
-#sound[aria-pressed="true"] .equalizer {
-  color: var(--orange);
-  border-color: currentColor;
-}
-[aria-pressed="true"] i {
-  animation: pulse 0.65s ease-in-out infinite alternate;
-}
-@keyframes pulse {
-  to {
-    transform: scaleY(0.3);
-  }
 }
 .scroll {
   position: absolute;
@@ -527,8 +391,7 @@ h1 img {
   height: 38px;
 }
 .day button:hover,
-.scroll:hover,
-#sound:hover span {
+.scroll:hover {
   background: #fff3;
 }
 .day button[aria-pressed="true"] {
@@ -1015,18 +878,6 @@ dialog select,
     width: 33px;
     height: 33px;
   }
-  .equalizer {
-    width: 36px;
-    height: 36px;
-  }
-  #tip {
-    top: 22%;
-    right: 9%;
-    font-size: 13px;
-  }
-  .light {
-    top: 36%;
-  }
   .block {
     padding: 52px var(--pad);
   }
@@ -1179,4 +1030,7 @@ dialog select,
 }
 [hidden] {
   display: none !important;
+}
+.day {
+  margin-left: auto;
 }

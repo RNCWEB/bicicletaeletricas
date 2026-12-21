@@ -64,8 +64,8 @@ async function loadShop() {
     const card = document.createElement("article");
     card.className = "card";
     card.innerHTML =
-      '<button aria-expanded="false" data-num="0' +
-      (i + 1) +
+      '<button aria-expanded="false" data-num="' +
+      String(i + 1).padStart(2, "0") +
       '">' +
       esc(b.name) +
       "</button><div hidden><p>" +
@@ -98,9 +98,9 @@ function selectBike(index) {
   });
   img.src = "/foto/" + b.id;
   img.alt = b.name;
-  const num = "0" + (selected + 1);
+  const num = String(selected + 1).padStart(2, "0");
   $("#number").textContent = num;
-  $("#count").textContent = num + " / 0" + bikes.length;
+  $("#count").textContent = num + " / " + String(bikes.length).padStart(2, "0");
   if (motion.matches)
     img.animate(
       [
@@ -144,27 +144,9 @@ function book(index) {
   $("#queryError").textContent = "";
   picker.showModal();
 }
-document.querySelectorAll("[data-book]").forEach(
-  (btn) =>
-    (btn.onclick = () => {
-      if (!btn.closest("#tip")) return book(selected);
-      const index = bikes.findIndex(
-        (b) => b.id === 0 && b.name.toLowerCase() === "v8 pro",
-      );
-      if (index === -1) {
-        show(
-          "V8 Pro indisponível",
-          '<p>Escolha outra bike na nossa frota.</p><button class="btn" id="alternative">Ver frota</button>',
-        );
-        $("#alternative").onclick = () => {
-          modal.close();
-          $("#bicicletas").scrollIntoView();
-        };
-        return;
-      }
-      book(index);
-    }),
-);
+document
+  .querySelectorAll("[data-book]")
+  .forEach((btn) => (btn.onclick = () => book(selected)));
 $("#rates").onclick = () => {
   show(
     "Por hora ou diária?",

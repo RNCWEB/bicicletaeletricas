@@ -97,7 +97,9 @@ function slots({ bike, date, duration }) {
       iso(at(date, 0)) === date,
     "Selecione uma data válida nos próximos 90 dias.",
   );
-  check(integer(bike, 0, 3) && [1, 2, 3, 4, 0].includes(duration));
+  check(
+    integer(bike, 0, bikes().length - 1) && [1, 2, 3, 4, 0].includes(duration),
+  );
   const { opens, closes, address } = shop(),
     { qty, hour, day } = bikes().find((b) => b.id === bike);
   const busy = all(
@@ -144,10 +146,13 @@ app.get("/display.woff2", (req, res) =>
 );
 app.get("/foto/:id", (req, res) => {
   const id = Number(req.params.id);
-  check(integer(id, 0, 3));
+  check(integer(id, 0, bikes().length - 1));
   const photo = one("SELECT content FROM photos WHERE bike=?", id);
   res.set("Cache-Control", "no-cache");
-  if (photo) return res.type("webp").send(Buffer.from(photo.content));
+  if (photo)
+    return res
+      .type(photo.content[0] === 255 ? "jpeg" : "webp")
+      .send(Buffer.from(photo.content));
   res.sendFile(__dirname + "/public/model" + id + ".webp");
 });
 app.get("/font.woff2", (req, res) =>
@@ -296,7 +301,7 @@ app.post("/api/admin/config", express.json({ limit: "3mb" }), (req, res) => {
       address.trim().length >= 5 &&
       address.length <= 160 &&
       Array.isArray(bikes) &&
-      bikes.length === 4,
+      bikes.length > 0,
   );
   transaction(() => {
     run(
@@ -305,37 +310,60 @@ app.post("/api/admin/config", express.json({ limit: "3mb" }), (req, res) => {
       opens,
       closes,
     );
-    bikes.forEach(({ qty, hour, day, name, description, image }, id) => {
-      check(
-        typeof name === "string" &&
-          name.trim().length >= 2 &&
-          name.length <= 40 &&
-          typeof description === "string" &&
-          description.length <= 180,
-        "Revise o nome e a descrição das bikes.",
-      );
-      if (image) {
-        check(typeof image === "string" && image.length < 700000);
-        const content = Buffer.from(image, "base64");
+    const count = one("SELECT COUNT(*) AS n FROM bikes").n;
+    check(
+      bikes.length === count || bikes.length === count + 1,
+      "Atualize a frota antes de salvar.",
+    );
+    bikes.forEach(
+      ({ id: original, qty, hour, day, name, description, image }, id) => {
         check(
-          content.toString("ascii", 0, 4) === "RIFF" &&
-            content.toString("ascii", 8, 12) === "WEBP",
-          "Imagem inválida.",
+          typeof name === "string" &&
+            name.trim().length >= 2 &&
+            name.length <= 40 &&
+            typeof description === "string" &&
+            description.length <= 180,
+          "Revise o nome e a descrição das bikes.",
         );
-        run("INSERT OR REPLACE INTO photos VALUES(?,?)", id, content);
-      }
-      run(
-        "UPDATE bikes SET name=?,description=? WHERE id=?",
-        name.trim(),
-        description.trim(),
-        id,
-      );
+        if (id === count) {
+          check(
+            original === null && image,
+            "Escolha uma foto para a nova bike.",
+          );
+          run("INSERT INTO bikes(id) VALUES(?)", id);
+        } else check(original === id, "Frota alterada. Atualize o painel.");
+        if (image) {
+          check(typeof image === "string" && image.length < 700000);
+          const content = Buffer.from(image, "base64");
+          check(
+            content.subarray(0, 3).toString("hex") === "ffd8ff" ||
+              (content.toString("ascii", 0, 4) === "RIFF" &&
+                content.toString("ascii", 8, 12) === "WEBP"),
+            "Imagem inválida.",
+          );
+          run("INSERT OR REPLACE INTO photos VALUES(?,?)", id, content);
+        }
+        run(
+          "UPDATE bikes SET name=?,description=? WHERE id=?",
+          name.trim(),
+          description.trim(),
+          id,
+        );
 
-      check(
-        integer(qty, 0, 999) && integer(hour, 1, 9999) && integer(day, 1, 9999),
-      );
-      run("UPDATE bikes SET qty=?,hour=?,day=? WHERE id=?", qty, hour, day, id);
-    });
+        check(
+          integer(qty, 0, 999) &&
+            integer(hour, 1, 9999) &&
+            integer(day, 1, 9999),
+        );
+        run(
+          "UPDATE bikes SET qty=?,hour=?,day=? WHERE id=?",
+          qty,
+          hour,
+          day,
+          id,
+        );
+      },
+    );
   });
   res.json({});
 });

@@ -159,18 +159,52 @@ function config() {
     number("Abertura", "opens", opens, 0, 22) +
     number("Fechamento", "closes", closes, 1, 23) +
     "</fieldset>" +
-    data.bikes
-      .map(
-        (b) =>
-          `<fieldset class="editor"><legend>Bike 0${b.id + 1}</legend><img alt="" src="/foto/${b.id}?t=${Date.now()}"><label class="wide">Foto do catálogo<input type="file" accept="image/jpeg,image/png,image/webp" name="image${b.id}"></label><label class="full">Modelo<input required minlength="2" maxlength="40" name="name${b.id}" value="${esc(b.name)}"></label><label class="full">Descrição<textarea rows="2" maxlength="180" name="description${b.id}">${esc(b.description)}</textarea></label>` +
-          number("Estoque", "qty" + b.id, b.qty, 0, 999) +
-          number("Hora", "hour" + b.id, b.hour, 1) +
-          number("Diária", "day" + b.id, b.day, 1) +
-          "</fieldset>",
-      )
-      .join("") +
+    '<button type="button" id="addBike" class="btn">Cadastrar bike</button><div id="newBike"></div>' +
+    data.bikes.map(editor).join("") +
     '<button class="btn">Salvar alterações</button><p id="notice" role="status"></p>';
+  function editor(b) {
+    return (
+      `<fieldset class="editor"><legend>${b.name ? "Bike " + (b.id + 1) : "Nova bike"}</legend><img alt="" ${b.name ? 'src="/foto/' + b.id + "?t=" + Date.now() + '"' : "hidden"}><div class="wide photos"><label>Tirar foto<input type="file" accept="image/*" capture="environment"></label><label>Galeria<input type="file" accept="image/*"></label></div><label class="full">Modelo<input required minlength="2" maxlength="40" name="name${b.id}" value="${esc(b.name)}"></label><label class="full">Descrição<textarea rows="2" maxlength="180" name="description${b.id}">${esc(b.description)}</textarea></label>` +
+      number("Estoque", "qty" + b.id, b.qty, 0, 999) +
+      number("Hora", "hour" + b.id, b.hour, 1) +
+      number("Diária", "day" + b.id, b.day, 1) +
+      "</fieldset>"
+    );
+  }
+  $("#addBike").onclick = () => {
+    const id = data.bikes.length;
+    $("#newBike").innerHTML =
+      editor({ id, name: "", description: "", qty: 1, hour: 30, day: 140 }) +
+      '<button type="button" class="link">Cancelar cadastro</button>';
+    $("#addBike").hidden = true;
+    $("#newBike .link").onclick = () => {
+      $("#newBike").replaceChildren();
+      $("#addBike").hidden = false;
+    };
+    $("#newBike").scrollIntoView({ block: "center" });
+  };
 }
+$("#config").onchange = async (e) => {
+  if (e.target.type !== "file" || !e.target.files.length) return;
+  const editor = e.target.closest(".editor"),
+    img = editor.querySelector("img");
+  const save = $("#config button:not([type])");
+  save.disabled = true;
+  try {
+    const url = await compress(e.target.files[0]);
+    editor.dataset.photo = url.split(",")[1];
+    img.src = url;
+    img.hidden = false;
+    $("#error").textContent = "";
+  } catch (err) {
+    window.alert(
+      err.status ? err.message : "Foto inválida. Escolha outra imagem.",
+    );
+  } finally {
+    save.disabled = false;
+    e.target.value = "";
+  }
+};
 async function compress(file) {
   if (!file?.size) return;
   if (file.size > 12000000)
@@ -184,23 +218,30 @@ async function compress(file) {
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));
   canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const result = canvas.toDataURL("image/webp", 0.84);
-  if (!result.startsWith("data:image/webp") || result.length > 699999)
+  let result = canvas.toDataURL("image/webp", 0.84);
+  if (!result.startsWith("data:image/webp"))
+    result = canvas.toDataURL("image/jpeg", 0.8);
+  if (result.length > 699999)
     throw Object.assign(
       Error("Escolha uma imagem menor ou use um navegador com suporte a WebP."),
       { status: 400 },
     );
-  return result.split(",")[1];
+  return result;
 }
 $("#config").onsubmit = (e) => {
   e.preventDefault();
   const form = new FormData(e.target);
   submit(e.target, async () => {
     const bikes = await Promise.all(
-      data.bikes.map(async ({ id }) => ({
+      [
+        ...data.bikes,
+        ...($("#newBike .editor") ? [{ id: data.bikes.length }] : []),
+      ].map(async ({ id }) => ({
+        id: id === data.bikes.length ? null : id,
         name: form.get("name" + id),
         description: form.get("description" + id),
-        image: await compress(form.get("image" + id)),
+        image: $("#config [name=name" + id + "]").closest(".editor").dataset
+          .photo,
         qty: +form.get("qty" + id),
         hour: +form.get("hour" + id),
         day: +form.get("day" + id),
@@ -215,6 +256,7 @@ $("#config").onsubmit = (e) => {
       });
       await update();
       $("#notice").textContent = "Alterações salvas.";
+      $("#notice").scrollIntoView({ block: "nearest" });
     } catch (e) {
       failure(e);
       window.scrollTo(0, 0);
